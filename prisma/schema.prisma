@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CIUDADANO
+  ADMIN
+}
+
+enum TramiteStatus {
+  PENDIENTE
+  EN_REVISION
+  REQUIERE_CORRECCION
+  APROBADO
+  RECHAZADO
+}
+
+enum Rubro {
+  COMERCIO_MINORISTA
+  COMERCIO_MAYORISTA
+  GASTRONOMIA
+  SERVICIOS
+  INDUSTRIA
+  OTRO
+}
+
+enum EventType {
+  CREATED
+  STATUS_CHANGE
+  COMMENT
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role
+  createdAt    DateTime @default(now())
+
+  tramites Tramite[]      @relation("TramiteOwner")
+  events   TramiteEvent[] @relation("EventActor")
+
+  @@map("users")
+}
+
+model Tramite {
+  id     String        @id @default(cuid())
+  userId String
+  user   User          @relation("TramiteOwner", fields: [userId], references: [id], onDelete: Restrict)
+  status TramiteStatus @default(PENDIENTE)
+
+  // Datos del solicitante
+  nombreSolicitante String
+  dniCuit           String
+  emailContacto     String
+  telefono          String
+
+  // Datos del comercio
+  nombreComercio       String
+  rubro                Rubro
+  direccionLocal       String
+  superficieM2         Int
+  descripcionActividad String @db.Text
+
+  // Archivo adjunto (plano / documentacion del local)
+  fileKey      String
+  fileName     String
+  fileMimeType String
+  fileSize     Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  events TramiteEvent[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([userId])
+  @@index([status, createdAt])
+  @@map("tramites")
+}
+
+model TramiteEvent {
+  id          String  @id @default(cuid())
+  tramiteId   String
+  tramite     Tramite @relation(fields: [tramiteId], references: [id], onDelete: Restrict)
+  actorUserId String
+  actor       User    @relation("EventActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  type       EventType
+  fromStatus TramiteStatus?
+  toStatus   TramiteStatus?
+  comment    String?        @db.Text
+
+  createdAt DateTime @default(now())
+
+  @@index([tramiteId, createdAt])
+  @@map("tramite_events")
+}

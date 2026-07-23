@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: muni-tramites-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: muni
+      POSTGRES_PASSWORD: muni
+      POSTGRES_DB: tramites
+    ports:
+      - "5433:5432" # 5432 se mapea a 5433 en el host para no chocar con un Postgres nativo existente
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U muni -d tramites"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    container_name: muni-tramites-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: muniadmin
+      MINIO_ROOT_PASSWORD: muniadmin123
+    ports:
+      - "9000:9000" # API S3
+      - "9001:9001" # Consola web
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio-init:
+    image: minio/mc:latest
+    container_name: muni-tramites-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 muniadmin muniadmin123 &&
+      mc mb -p local/tramites-adjuntos &&
+      mc anonymous set none local/tramites-adjuntos &&
+      echo 'Bucket tramites-adjuntos listo'
+      "
+
+volumes:
+  postgres_data:
+  minio_data:
