@@ -3,7 +3,9 @@ import { z } from "zod";
 
 const envSchema = z.object({
   PORT: z.coerce.number().default(4000),
-  NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+  NODE_ENV: z
+    .enum(["development", "production", "test"])
+    .default("development"),
   CORS_ORIGIN: z.string().default("http://localhost:5173"),
 
   DATABASE_URL: z.string().min(1, "DATABASE_URL es requerido"),
@@ -30,8 +32,13 @@ const envSchema = z.object({
 const parsed = envSchema.safeParse(process.env);
 
 if (!parsed.success) {
-  console.error("Variables de entorno invalidas:", parsed.error.flatten().fieldErrors);
-  throw new Error("Configuracion de entorno invalida. Revisa tu archivo .env contra .env.example");
+  console.error(
+    "Variables de entorno invalidas:",
+    parsed.error.flatten().fieldErrors,
+  );
+  throw new Error(
+    "Configuracion de entorno invalida. Revisa tu archivo .env contra .env.example",
+  );
 }
 
 export const env = parsed.data;

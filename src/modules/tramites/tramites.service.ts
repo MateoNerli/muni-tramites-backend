@@ -166,7 +166,10 @@ export async function updateStatus(
     });
 
     if (result.count === 0) {
-      throw new ApiError(409, "El tramite fue modificado por otro usuario, actualiza la pagina e intenta de nuevo");
+      throw new ApiError(
+        409,
+        "El tramite fue modificado por otro usuario, actualiza la pagina e intenta de nuevo",
+      );
     }
 
     await tx.tramiteEvent.create({
@@ -189,7 +192,10 @@ export async function addComment(id: string, adminId: string, comment: string) {
   if (!tramite) throw new ApiError(404, "Tramite no encontrado");
 
   if (isTerminal(tramite.status)) {
-    throw new ApiError(409, "No se pueden agregar comentarios a un tramite en estado terminal");
+    throw new ApiError(
+      409,
+      "No se pueden agregar comentarios a un tramite en estado terminal",
+    );
   }
 
   const event = await prisma.tramiteEvent.create({

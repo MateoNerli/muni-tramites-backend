@@ -18,9 +18,16 @@ export function notFoundHandler(_req: Request, res: Response) {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
+export function errorHandler(
+  err: unknown,
+  _req: Request,
+  res: Response,
+  _next: NextFunction,
+) {
   if (err instanceof ApiError) {
-    return res.status(err.status).json({ error: { message: err.message, details: err.details } });
+    return res
+      .status(err.status)
+      .json({ error: { message: err.message, details: err.details } });
   }
 
   if (err instanceof ZodError) {
@@ -30,9 +37,13 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
   }
 
   if (err instanceof MulterError) {
-    return res.status(400).json({ error: { message: `Error al subir archivo: ${err.message}` } });
+    return res
+      .status(400)
+      .json({ error: { message: `Error al subir archivo: ${err.message}` } });
   }
 
   console.error(err);
-  return res.status(500).json({ error: { message: "Error interno del servidor" } });
+  return res
+    .status(500)
+    .json({ error: { message: "Error interno del servidor" } });
 }

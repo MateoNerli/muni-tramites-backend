@@ -18,7 +18,6 @@ CREATE TABLE "users" (
     "name" TEXT NOT NULL,
     "role" "Role" NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
     CONSTRAINT "users_pkey" PRIMARY KEY ("id")
 );
 
@@ -42,7 +41,6 @@ CREATE TABLE "tramites" (
     "fileSize" INTEGER NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
-
     CONSTRAINT "tramites_pkey" PRIMARY KEY ("id")
 );
 
@@ -56,33 +54,35 @@ CREATE TABLE "tramite_events" (
     "toStatus" "TramiteStatus",
     "comment" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
     CONSTRAINT "tramite_events_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateIndex
-CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
+CREATE UNIQUE INDEX "users_email_key" ON "users" ("email");
 
 -- CreateIndex
-CREATE INDEX "tramites_status_idx" ON "tramites"("status");
+CREATE INDEX "tramites_status_idx" ON "tramites" ("status");
 
 -- CreateIndex
-CREATE INDEX "tramites_createdAt_idx" ON "tramites"("createdAt");
+CREATE INDEX "tramites_createdAt_idx" ON "tramites" ("createdAt");
 
 -- CreateIndex
-CREATE INDEX "tramites_userId_idx" ON "tramites"("userId");
+CREATE INDEX "tramites_userId_idx" ON "tramites" ("userId");
 
 -- CreateIndex
-CREATE INDEX "tramites_status_createdAt_idx" ON "tramites"("status", "createdAt");
+CREATE INDEX "tramites_status_createdAt_idx" ON "tramites" ("status", "createdAt");
 
 -- CreateIndex
-CREATE INDEX "tramite_events_tramiteId_createdAt_idx" ON "tramite_events"("tramiteId", "createdAt");
+CREATE INDEX "tramite_events_tramiteId_createdAt_idx" ON "tramite_events" ("tramiteId", "createdAt");
 
 -- AddForeignKey
-ALTER TABLE "tramites" ADD CONSTRAINT "tramites_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "tramites"
+ADD CONSTRAINT "tramites_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users" ("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "tramite_events" ADD CONSTRAINT "tramite_events_tramiteId_fkey" FOREIGN KEY ("tramiteId") REFERENCES "tramites"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "tramite_events"
+ADD CONSTRAINT "tramite_events_tramiteId_fkey" FOREIGN KEY ("tramiteId") REFERENCES "tramites" ("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "tramite_events" ADD CONSTRAINT "tramite_events_actorUserId_fkey" FOREIGN KEY ("actorUserId") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "tramite_events"
+ADD CONSTRAINT "tramite_events_actorUserId_fkey" FOREIGN KEY ("actorUserId") REFERENCES "users" ("id") ON DELETE RESTRICT ON UPDATE CASCADE;

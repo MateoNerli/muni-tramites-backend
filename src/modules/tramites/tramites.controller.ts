@@ -17,7 +17,8 @@ function requireUser(req: Request) {
 
 export async function createTramiteHandler(req: Request, res: Response) {
   const user = requireUser(req);
-  if (!req.file) throw new ApiError(400, "Debe adjuntar un archivo (PDF, PNG o JPG)");
+  if (!req.file)
+    throw new ApiError(400, "Debe adjuntar un archivo (PDF, PNG o JPG)");
 
   const input = createTramiteSchema.parse(req.body);
   const tramite = await tramitesService.createTramite(user.id, input, req.file);
@@ -59,7 +60,12 @@ export async function updateStatusHandler(req: Request, res: Response) {
   const user = requireUser(req);
   const input = updateStatusSchema.parse(req.body);
 
-  const tramite = await tramitesService.updateStatus(req.params.id, user.id, input.toStatus, input.comment);
+  const tramite = await tramitesService.updateStatus(
+    req.params.id,
+    user.id,
+    input.toStatus,
+    input.comment,
+  );
   emitTramiteUpdated(tramite);
 
   res.json({ tramite });
@@ -69,7 +75,11 @@ export async function addCommentHandler(req: Request, res: Response) {
   const user = requireUser(req);
   const input = addCommentSchema.parse(req.body);
 
-  const event = await tramitesService.addComment(req.params.id, user.id, input.comment);
+  const event = await tramitesService.addComment(
+    req.params.id,
+    user.id,
+    input.comment,
+  );
   emitTramiteEvent(req.params.id, event);
 
   res.status(201).json({ event });

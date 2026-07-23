@@ -22,7 +22,8 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction) {
 export function requireRole(...roles: Role[]) {
   return (req: Request, _res: Response, next: NextFunction) => {
     if (!req.user) return next(new ApiError(401, "No autenticado"));
-    if (!roles.includes(req.user.role)) return next(new ApiError(403, "No autorizado"));
+    if (!roles.includes(req.user.role))
+      return next(new ApiError(403, "No autorizado"));
     return next();
   };
 }

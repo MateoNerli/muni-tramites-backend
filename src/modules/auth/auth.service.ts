@@ -7,12 +7,19 @@ import type { LoginInput, RegisterInput } from "./auth.schemas";
 
 const SALT_ROUNDS = 10;
 
-function toPublicUser(user: { id: string; email: string; name: string; role: Role }) {
+function toPublicUser(user: {
+  id: string;
+  email: string;
+  name: string;
+  role: Role;
+}) {
   return { id: user.id, email: user.email, name: user.name, role: user.role };
 }
 
 export async function register(input: RegisterInput) {
-  const existing = await prisma.user.findUnique({ where: { email: input.email } });
+  const existing = await prisma.user.findUnique({
+    where: { email: input.email },
+  });
   if (existing) {
     throw new ApiError(409, "Ya existe una cuenta con ese email");
   }

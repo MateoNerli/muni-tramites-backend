@@ -1,4 +1,8 @@
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { randomUUID } from "node:crypto";
 import { env } from "../config/env";
@@ -20,7 +24,9 @@ export async function uploadTramiteAttachment(params: {
   mimeType: string;
   originalName: string;
 }): Promise<string> {
-  const extension = params.originalName.includes(".") ? params.originalName.split(".").pop() : undefined;
+  const extension = params.originalName.includes(".")
+    ? params.originalName.split(".").pop()
+    : undefined;
   const key = `tramites/${randomUUID()}${extension ? `.${extension}` : ""}`;
 
   await s3.send(

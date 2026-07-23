@@ -25,7 +25,11 @@ tramitesRouter.post(
   asyncHandler(createTramiteHandler),
 );
 
-tramitesRouter.get("/mine", requireRole(Role.CIUDADANO), asyncHandler(getMineHandler));
+tramitesRouter.get(
+  "/mine",
+  requireRole(Role.CIUDADANO),
+  asyncHandler(getMineHandler),
+);
 
 tramitesRouter.get("/", requireRole(Role.ADMIN), asyncHandler(listAllHandler));
 
@@ -33,5 +37,13 @@ tramitesRouter.get("/:id", asyncHandler(getByIdHandler));
 tramitesRouter.get("/:id/history", asyncHandler(getHistoryHandler));
 tramitesRouter.get("/:id/file", asyncHandler(getFileUrlHandler));
 
-tramitesRouter.patch("/:id/status", requireRole(Role.ADMIN), asyncHandler(updateStatusHandler));
-tramitesRouter.post("/:id/comments", requireRole(Role.ADMIN), asyncHandler(addCommentHandler));
+tramitesRouter.patch(
+  "/:id/status",
+  requireRole(Role.ADMIN),
+  asyncHandler(updateStatusHandler),
+);
+tramitesRouter.post(
+  "/:id/comments",
+  requireRole(Role.ADMIN),
+  asyncHandler(addCommentHandler),
+);

@@ -40,32 +40,41 @@ export function initSocket(httpServer: HttpServer): Server {
       socket.join(ADMIN_ROOM);
     }
 
-    socket.on("subscribe:tramite", async (tramiteId: string, ack?: (res: { ok: boolean; error?: string }) => void) => {
-      try {
-        if (typeof tramiteId !== "string" || tramiteId.length === 0) {
-          ack?.({ ok: false, error: "id invalido" });
-          return;
-        }
+    socket.on(
+      "subscribe:tramite",
+      async (
+        tramiteId: string,
+        ack?: (res: { ok: boolean; error?: string }) => void,
+      ) => {
+        try {
+          if (typeof tramiteId !== "string" || tramiteId.length === 0) {
+            ack?.({ ok: false, error: "id invalido" });
+            return;
+          }
 
-        const tramite = await prisma.tramite.findUnique({ where: { id: tramiteId }, select: { userId: true } });
-        if (!tramite) {
-          ack?.({ ok: false, error: "Tramite no encontrado" });
-          return;
-        }
+          const tramite = await prisma.tramite.findUnique({
+            where: { id: tramiteId },
+            select: { userId: true },
+          });
+          if (!tramite) {
+            ack?.({ ok: false, error: "Tramite no encontrado" });
+            return;
+          }
 
-        const isOwner = tramite.userId === data.userId;
-        const isAdmin = data.role === Role.ADMIN;
-        if (!isOwner && !isAdmin) {
-          ack?.({ ok: false, error: "No autorizado" });
-          return;
-        }
+          const isOwner = tramite.userId === data.userId;
+          const isAdmin = data.role === Role.ADMIN;
+          if (!isOwner && !isAdmin) {
+            ack?.({ ok: false, error: "No autorizado" });
+            return;
+          }
 
-        socket.join(tramiteRoom(tramiteId));
-        ack?.({ ok: true });
-      } catch {
-        ack?.({ ok: false, error: "Error interno" });
-      }
-    });
+          socket.join(tramiteRoom(tramiteId));
+          ack?.({ ok: true });
+        } catch {
+          ack?.({ ok: false, error: "Error interno" });
+        }
+      },
+    );
   });
 
   return io;
@@ -78,10 +87,16 @@ function getIO(): Server {
 
 export function emitTramiteUpdated(tramite: Tramite) {
   const server = getIO();
-  server.to(tramiteRoom(tramite.id)).to(ADMIN_ROOM).emit("tramite:updated", { tramite });
+  server
+    .to(tramiteRoom(tramite.id))
+    .to(ADMIN_ROOM)
+    .emit("tramite:updated", { tramite });
 }
 
 export function emitTramiteEvent(tramiteId: string, event: TramiteEvent) {
   const server = getIO();
-  server.to(tramiteRoom(tramiteId)).to(ADMIN_ROOM).emit("tramite:event", { tramiteId, event });
+  server
+    .to(tramiteRoom(tramiteId))
+    .to(ADMIN_ROOM)
+    .emit("tramite:event", { tramiteId, event });
 }

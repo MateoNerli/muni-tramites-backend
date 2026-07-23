@@ -9,5 +9,7 @@ const httpServer = createServer(app);
 initSocket(httpServer);
 
 httpServer.listen(env.PORT, () => {
-  console.log(`API escuchando en http://localhost:${env.PORT} (${env.NODE_ENV})`);
+  console.log(
+    `API escuchando en http://localhost:${env.PORT} (${env.NODE_ENV})`,
+  );
 });
